@@ -1,6 +1,7 @@
 @props([
     'oeuvre' => null,
     'studios' => collect(),
+    'genres' => collect(),
     'action',
     'method' => 'POST',
     'submit' => 'Enregistrer',
@@ -56,14 +57,26 @@
             </div>
         </div>
 
-        {{-- Genre & Année de parution --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-                <x-label class="mb-2" for="genre" value="Genre"/>
-                <x-input id="genre" type="text" name="genre" placeholder="Action, Aventure, Fantasy…"
-                         :value="old('genre', $oeuvre?->genre)"/>
+        {{-- Genres (relation N-N, sélection multiple) --}}
+        @php
+            $genresCoches = collect(old('genres', $oeuvre?->genres?->pluck('id')->all() ?? []))
+                ->map(fn ($id) => (int) $id);
+        @endphp
+        <fieldset>
+            <legend class="mb-2 block text-sm font-medium">Genres</legend>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                @foreach ($genres as $genre)
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="genres[]" value="{{ $genre->id }}"
+                            @checked($genresCoches->contains($genre->id))>
+                        {{ $genre->nom }}
+                    </label>
+                @endforeach
             </div>
+        </fieldset>
 
+        {{-- Année de parution --}}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <x-label class="mb-2" for="annee_parution" value="Année de parution"/>
                 <x-input id="annee_parution" type="number" name="annee_parution" min="1900"
